@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажёр памяти — Госслужба РБ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep:       #080c14;
+            --bg-card:       #0d1220;
+            --bg-card2:      #111827;
+            --border:        rgba(99,179,237,0.13);
+            --border-active: rgba(99,179,237,0.45);
+
+            --cyan:   #38bdf8;
+            --cyan2:  #7dd3fc;
+            --green:  #34d399;
+            --amber:  #fbbf24;
+            --rose:   #f87171;
+            --violet: #a78bfa;
+
+            --text:   #e2e8f0;
+            --muted:  #64748b;
+            --dim:    #94a3b8;
+
+            --glow-cyan:  0 0 18px rgba(56,189,248,.55), 0 0 40px rgba(56,189,248,.22);
+            --glow-green: 0 0 18px rgba(52,211,153,.55), 0 0 40px rgba(52,211,153,.22);
+            --glow-amber: 0 0 18px rgba(251,191,36,.45), 0 0 40px rgba(251,191,36,.18);
+
+            --radius-sm: 8px;
+            --radius:    14px;
+            --radius-lg: 20px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── Background mesh ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                    radial-gradient(ellipse 70% 50% at 15% 20%, rgba(56,189,248,.07) 0%, transparent 60%),
+                    radial-gradient(ellipse 60% 40% at 85% 75%, rgba(167,139,250,.06) 0%, transparent 55%),
+                    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(52,211,153,.04) 0%, transparent 65%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Layout ── */
+        .shell {
+            position: relative;
+            z-index: 1;
+            max-width: 860px;
+            margin: 0 auto;
+            padding: 32px 20px 60px;
+        }
+
+        /* ── Header ── */
+        header {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(56,189,248,.08);
+            border: 1px solid rgba(56,189,248,.25);
+            border-radius: 50px;
+            padding: 6px 18px 6px 10px;
+            margin-bottom: 18px;
+        }
+        .logo-dot {
+            width: 8px; height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: var(--glow-cyan);
+            animation: pulse 2.2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%,100% { opacity: 1; transform: scale(1); }
+            50%      { opacity: .5; transform: scale(.7); }
+        }
+        .logo-text {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 10px;
+            letter-spacing: .18em;
+            color: var(--cyan2);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(18px, 4.5vw, 32px);
+            font-weight: 700;
+            letter-spacing: .06em;
+            line-height: 1.25;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(56,189,248,.3);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 14px;
+            color: var(--muted);
+            letter-spacing: .04em;
+        }
+
+        /* ── Tabs ── */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            background: rgba(255,255,255,.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 6px;
+            margin-bottom: 28px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 13px 16px;
+            border: 1px solid transparent;
+            border-radius: var(--radius);
+            background: transparent;
+            color: var(--muted);
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(12px, 3vw, 14px);
+            font-weight: 600;
+            letter-spacing: .04em;
+            cursor: pointer;
+            transition: all .35s cubic-bezier(.4,0,.2,1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+        .tab-btn .tab-icon { font-size: 17px; flex-shrink: 0; }
+        .tab-btn:hover {
+            color: var(--cyan);
+            border-color: rgba(56,189,248,.25);
+            background: rgba(56,189,248,.06);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56,189,248,.18), rgba(167,139,250,.12));
+            border-color: var(--border-active);
+            color: #fff;
+            box-shadow: var(--glow-cyan), inset 0 1px 0 rgba(255,255,255,.08);
+            text-shadow: 0 0 12px rgba(56,189,248,.6);
+        }
+
+        /* ── Tab panels ── */
+        .tab-panel { display: none; animation: fadeSlide .4s ease forwards; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Mode controls ── */
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 16px;
+            background: rgba(255,255,255,.025);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(12px);
+        }
+
+        .ctrl-btn {
+            padding: 11px 10px;
+            border: 1px solid rgba(255,255,255,.1);
+            border-radius: var(--radius-sm);
+            background: rgba(255,255,255,.04);
+            color: var(--dim);
+            font-family: 'Manrope', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .25s ease;
+            text-align: center;
+            letter-spacing: .02em;
+        }
+        .ctrl-btn:hover {
+            border-color: rgba(56,189,248,.4);
+            color: var(--cyan);
+            background: rgba(56,189,248,.08);
+            box-shadow: 0 0 14px rgba(56,189,248,.2);
+        }
+        .ctrl-btn.active-mode {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(56,189,248,.12);
+            box-shadow: var(--glow-cyan);
+        }
+
+        .ctrl-btn.reveal {
+            border-color: rgba(52,211,153,.3);
+            color: var(--green);
+            background: rgba(52,211,153,.07);
+        }
+        .ctrl-btn.reveal:hover {
+            border-color: var(--green);
+            background: rgba(52,211,153,.15);
+            box-shadow: var(--glow-green);
+        }
+
+        /* ── Content box ── */
+        .content-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: clamp(24px, 5vw, 44px);
+            font-size: clamp(15px, 2.5vw, 17px);
+            line-height: 1.8;
+            box-shadow: 0 4px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.04);
+            position: relative;
+            overflow: hidden;
+        }
+        .content-box::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(56,189,248,.5), transparent);
+        }
+
+        .content-box h3 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(13px, 2.2vw, 16px);
+            font-weight: 700;
+            letter-spacing: .07em;
+            color: var(--cyan2);
+            text-shadow: 0 0 20px rgba(56,189,248,.4);
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            line-height: 1.5;
+        }
+        .content-box h4 {
+            font-size: clamp(13px, 2vw, 15px);
+            font-weight: 700;
+            color: var(--violet);
+            letter-spacing: .04em;
+            margin-top: 24px;
+            margin-bottom: 10px;
+            padding-left: 12px;
+            border-left: 3px solid var(--violet);
+        }
+        .content-box p {
+            color: var(--dim);
+            margin-bottom: 10px;
+        }
+
+        .content-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .content-box li {
+            position: relative;
+            padding: 10px 10px 10px 28px;
+            margin-bottom: 6px;
+            border-radius: var(--radius-sm);
+            transition: background .2s;
+        }
+        .content-box li::before {
+            content: '◆';
+            position: absolute;
+            left: 8px;
+            top: 12px;
+            font-size: 7px;
+            color: var(--cyan);
+            opacity: .6;
+        }
+        .content-box li:hover { background: rgba(56,189,248,.04); }
+
+        /* ── Words ── */
+        .word {
+            display: inline;
+            border-radius: 3px;
+            transition: all .2s ease;
+        }
+
+        .hidden-word {
+            background: rgba(56,189,248,.12);
+            color: transparent;
+            cursor: pointer;
+            border-radius: 4px;
+            border-bottom: 2px solid rgba(56,189,248,.4);
+            user-select: none;
+            padding: 1px 3px;
+            transition: all .2s ease;
+            min-width: 1ch;
+            letter-spacing: .06em;
+        }
+        .hidden-word:hover {
+            background: rgba(56,189,248,.25);
+            border-color: var(--cyan);
+            box-shadow: 0 0 10px rgba(56,189,248,.35);
+        }
+
+        .hidden-first-letter {
+            color: var(--amber);
+            cursor: pointer;
+            border-radius: 4px;
+            border-bottom: 2px dashed rgba(251,191,36,.5);
+            user-select: none;
+            padding: 1px 3px;
+            font-weight: 700;
+            transition: all .2s ease;
+        }
+        .hidden-first-letter:hover {
+            background: rgba(251,191,36,.12);
+            border-color: var(--amber);
+            box-shadow: var(--glow-amber);
+        }
+
+        .revealed {
+            color: var(--green) !important;
+            font-weight: 600;
+            text-shadow: 0 0 10px rgba(52,211,153,.5);
+            background: rgba(52,211,153,.07);
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        /* ── Counter chip ── */
+        .stat-bar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255,255,255,.04);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            padding: 4px 12px;
+            font-size: 11px;
+            letter-spacing: .04em;
+        }
+        .chip-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+        }
+        .chip-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); }
+
+        /* ── Mobile ── */
+        @media (max-width: 540px) {
+            .tabs { gap: 4px; padding: 5px; }
+            .tab-btn { padding: 11px 8px; gap: 5px; }
+            .tab-btn .tab-label { display: none; }
+            .tab-btn .tab-icon { font-size: 20px; }
+            .controls { grid-template-columns: 1fr 1fr; }
+            .content-box li { padding-left: 22px; }
+        }
+        @media (max-width: 360px) {
+            .controls { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="shell">
+
+    <!-- Header -->
+    <header>
+        <div class="logo-badge">
+            <span class="logo-dot"></span>
+            <span class="logo-text">Memory Trainer · v2.0</span>
+        </div>
+        <h1>Тренажёр памяти<br>Госслужба РБ</h1>
+        <p class="subtitle">Интерактивные карточки для заучивания законодательных текстов</p>
+    </header>
+
+    <!-- Tabs -->
+    <div class="tabs" role="tablist">
+        <button class="tab-btn active" role="tab" onclick="switchTab('military', this)">
+            <span class="tab-icon">⚔️</span>
+            <span class="tab-label">Военная служба</span>
+        </button>
+        <button class="tab-btn" role="tab" onclick="switchTab('principles', this)">
+            <span class="tab-icon">⚖️</span>
+            <span class="tab-label">Принципы госслужбы</span>
+        </button>
+    </div>
+
+    <!-- ════════════════════════════════════════
+         TAB 1 — Военная служба
+    ════════════════════════════════════════ -->
+    <div class="tab-panel active" id="panel-military">
+
+        <div class="controls">
+            <button class="ctrl-btn active-mode" onclick="M.setMode('all', this)">🔓 Весь текст</button>
+            <button class="ctrl-btn" onclick="M.setMode('terms', this)">🔑 Скрыть термины</button>
+            <button class="ctrl-btn" onclick="M.setMode('half', this)">🎲 Скрыть 50%</button>
+            <button class="ctrl-btn" onclick="M.setMode('first', this)">🔤 Первые буквы</button>
+            <button class="ctrl-btn reveal" onclick="M.setMode('all', this)">👁 Открыть все</button>
+        </div>
+
+        <div class="content-box">
+            <div id="military-container"></div>
+            <div class="stat-bar" id="military-stats" style="display:none">
+                <span class="chip"><span class="chip-dot"></span><span id="military-revealed">0</span> открыто</span>
+                <span class="chip"><span class="chip-dot amber"></span><span id="military-hidden">0</span> скрыто</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ════════════════════════════════════════
+         TAB 2 — Принципы госслужбы
+    ════════════════════════════════════════ -->
+    <div class="tab-panel" id="panel-principles">
+
+        <div class="controls">
+            <button class="ctrl-btn active-mode" onclick="P.setMode('all', this)">🔓 Весь текст</button>
+            <button class="ctrl-btn" onclick="P.setMode('terms', this)">🔑 Скрыть термины</button>
+            <button class="ctrl-btn" onclick="P.setMode('half', this)">🎲 Скрыть 50%</button>
+            <button class="ctrl-btn" onclick="P.setMode('first', this)">🔤 Первые буквы</button>
+            <button class="ctrl-btn reveal" onclick="P.setMode('all', this)">👁 Открыть все</button>
+        </div>
+
+        <div class="content-box">
+            <div id="principles-container"></div>
+            <div class="stat-bar" id="principles-stats" style="display:none">
+                <span class="chip"><span class="chip-dot"></span><span id="principles-revealed">0</span> открыто</span>
+                <span class="chip"><span class="chip-dot amber"></span><span id="principles-hidden">0</span> скрыто</span>
+            </div>
+        </div>
+
+    </div>
+
+</div><!-- /shell -->
+
+
+<script>
+    /* ─────────────────────────────────────────────
+       TAB SWITCHER
+    ───────────────────────────────────────────── */
+    function switchTab(id, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + id).classList.add('active');
+    }
+
+    /* ─────────────────────────────────────────────
+       TRAINER FACTORY — creates isolated trainer
+       @param {string} containerId   — DOM id of container div
+       @param {string} statsPrefix   — 'military' | 'principles'
+       @param {Array}  textBlocks
+       @param {Array}  terms
+    ───────────────────────────────────────────── */
+    function createTrainer(containerId, statsPrefix, textBlocks, terms) {
+        const container   = document.getElementById(containerId);
+        const statsBar    = document.getElementById(statsPrefix + '-stats');
+        const revealedEl  = document.getElementById(statsPrefix + '-revealed');
+        const hiddenEl    = document.getElementById(statsPrefix + '-hidden');
+        const lowerTerms  = terms.map(t => t.toLowerCase());
+        let   currentMode = 'all';
+
+        // ── Render HTML ──
+        function render() {
+            container.innerHTML = '';
+            let currentList = null;
+
+            textBlocks.forEach(block => {
+                const wrapped = block.text.replace(
+                    /([а-яА-ЯёЁa-zA-Z0-9]+)/g,
+                    '<span class="word" data-word="$1">$1</span>'
+                );
+                const el = document.createElement(block.type === 'li' ? 'li' : block.type);
+                el.innerHTML = wrapped;
+
+                if (block.type === 'li') {
+                    if (!currentList) {
+                        currentList = document.createElement('ul');
+                        container.appendChild(currentList);
+                    }
+                    currentList.appendChild(el);
+                } else {
+                    currentList = null;
+                    container.appendChild(el);
+                }
+            });
+        }
+
+        // ── Set mode ──
+        function setMode(mode, clickedBtn) {
+            currentMode = mode;
+
+            // Update button styles in this panel
+            if (clickedBtn) {
+                const panel = clickedBtn.closest('.tab-panel, .shell');
+                const btns  = clickedBtn.closest('.controls').querySelectorAll('.ctrl-btn');
+                btns.forEach(b => b.classList.remove('active-mode'));
+                clickedBtn.classList.add('active-mode');
+            }
+
+            const words = container.querySelectorAll('.word');
+            let hiddenCount = 0, revealedCount = 0;
+
+            words.forEach(span => {
+                const w      = span.getAttribute('data-word');
+                const wLower = w.toLowerCase();
+
+                span.className = 'word';
+
+                if (mode === 'all') {
+                    span.textContent = w;
+                }
+                else if (mode === 'terms') {
+                    if (lowerTerms.includes(wLower) && w.length > 4) {
+                        span.classList.add('hidden-word');
+                        span.textContent = w.replace(/./g, '·');
+                        hiddenCount++;
+                    } else {
+                        span.textContent = w;
+                    }
+                }
+                else if (mode === 'half') {
+                    if (w.length > 3 && Math.random() > 0.5) {
+                        span.classList.add('hidden-word');
+                        span.textContent = w.replace(/./g, '·');
+                        hiddenCount++;
+                    } else {
+                        span.textContent = w;
+                    }
+                }
+                else if (mode === 'first') {
+                    if (w.length > 1) {
+                        span.classList.add('hidden-first-letter');
+                        span.textContent = w[0] + w.slice(1).replace(/./g, '·');
+                        hiddenCount++;
+                    } else {
+                        span.textContent = w;
+                    }
+                }
+            });
+
+            // Stats bar
+            if (mode !== 'all') {
+                statsBar.style.display = 'flex';
+                hiddenEl.textContent   = hiddenCount;
+                revealedEl.textContent = 0;
+            } else {
+                statsBar.style.display = 'none';
+            }
+        }
+
+        // ── Click to reveal ──
+        container.addEventListener('click', e => {
+            const t = e.target;
+            if (t.classList.contains('hidden-word') || t.classList.contains('hidden-first-letter')) {
+                const word = t.getAttribute('data-word');
+                t.textContent = word;
+                t.className   = 'word revealed';
+
+                // update counter
+                const revealed = parseInt(revealedEl.textContent || '0') + 1;
+                const hidden   = Math.max(0, parseInt(hiddenEl.textContent || '0') - 1);
+                revealedEl.textContent = revealed;
+                hiddenEl.textContent   = hidden;
+            }
+        });
+
+        // ── Init ──
+        render();
+        setMode('all', null);
+
+        return { setMode };
+    }
+
+
+    /* ─────────────────────────────────────────────
+       DATA — ВОЕННАЯ СЛУЖБА
+    ───────────────────────────────────────────── */
+    const militaryBlocks = [
+        { type: 'h3', text: 'Особенности поступления на службу в военизированные организации РБ' },
+        { type: 'p',  text: 'Порядок приема регулируется законодательством о госслужбе и ведомственными актами. Основные отличия — повышенные требования к кандидатам и наличие спецпроверок.' },
+        { type: 'h4', text: '1. Основные требования:' },
+        { type: 'li', text: 'Гражданство Республики Беларусь и владение государственными языками.' },
+        { type: 'li', text: 'Соответствие по возрасту, моральным и деловым качествам.' },
+        { type: 'li', text: 'Репутация: Отсутствие судимости и дискредитирующих обстоятельств; соблюдение антикоррупционных норм.' },
+        { type: 'h4', text: '2. Отбор и проверка:' },
+        { type: 'li', text: 'Здоровье: Обязательное медицинское освидетельствование (ВВК).' },
+        { type: 'li', text: 'Психология: Профессиональный психологический отбор и проверка физической подготовки.' },
+        { type: 'li', text: 'Спецпроверка: Изучение биографии, трудового пути и причастности к правонарушениям перед назначением.' },
+        { type: 'h4', text: '3. Оформление и статус:' },
+        { type: 'li', text: 'Назначение: Оформляется приказом руководителя с присвоением первичного специального звания. Возможен испытательный срок.' },
+        { type: 'li', text: 'Обязательства: Добровольное принятие ограничений (запрет на бизнес, политическая нейтральность) и принесение Присяги.' },
+        { type: 'li', text: 'Результат: Лицо получает статус сотрудника со всеми правами, обязанностями и государственными гарантиями.' }
+    ];
+
+    const militaryTerms = [
+        "законодательством","госслужбе","ведомственными","отличия","повышенные","спецпроверок",
+        "Гражданство","владение","Соответствие","возрасту","моральным","Репутация",
+        "судимости","дискредитирующих","антикоррупционных","Здоровье","освидетельствование",
+        "ВВК","Психология","отбор","Спецпроверка","биографии","правонарушениям",
+        "Назначение","приказом","звания","испытательный","Обязательства","ограничений",
+        "Присяги","Результат","статус","гарантиями"
+    ];
+
+
+    /* ─────────────────────────────────────────────
+       DATA — ПРИНЦИПЫ ГОССЛУЖБЫ
+    ───────────────────────────────────────────── */
+    const principlesBlocks = [
+        { type: 'h3', text: 'Государственная служба основывается на следующих принципах:' },
+        { type: 'li', text: 'верховенства Конституции Республики Беларусь;' },
+        { type: 'li', text: 'служения народу Республики Беларусь;' },
+        { type: 'li', text: 'приоритета прав и свобод человека и гражданина, гарантий их реализации;' },
+        { type: 'li', text: 'законности;' },
+        { type: 'li', text: 'профессионализма и компетентности государственных служащих;' },
+        { type: 'li', text: 'подотчетности государственных служащих, персональной ответственности за неисполнение либо ненадлежащее исполнение ими своих служебных обязанностей;' },
+        { type: 'li', text: 'открытости и прозрачности;' },
+        { type: 'li', text: 'равного доступа граждан к любым государственным должностям в соответствии с их способностями, профессиональной подготовкой;' },
+        { type: 'li', text: 'эффективности;' },
+        { type: 'li', text: 'стабильности государственной службы;' },
+        { type: 'li', text: 'экономической, социальной и правовой защищенности государственных служащих.' }
+    ];
+
+    const principlesTerms = [
+        "государственная","служба","основывается","следующих","принципах",
+        "верховенства","Конституции","Республики","Беларусь",
+        "служения","народу","приоритета","свобод","гражданина","гарантий","реализации",
+        "законности","профессионализма","компетентности","государственных","служащих",
+        "подотчетности","персональной","ответственности","неисполнение","ненадлежащее","исполнение","служебных","обязанностей",
+        "открытости","прозрачности","равного","доступа","граждан","должностям","соответствии","способностями","профессиональной","подготовкой",
+        "эффективности","стабильности","экономической","социальной","правовой","защищенности"
+    ];
+
+
+    /* ─────────────────────────────────────────────
+       INIT
+    ───────────────────────────────────────────── */
+    const M = createTrainer('military-container',   'military',   militaryBlocks,   militaryTerms);
+    const P = createTrainer('principles-container', 'principles', principlesBlocks, principlesTerms);
+</script>
+</body>
+</html>
